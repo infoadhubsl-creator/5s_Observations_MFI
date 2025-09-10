@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>5S Observation — Single File (All Roles, v11)</title>
+  <style>
+    :root{
+      --bg:#f7f9fc; --card:#fff; --ink:#111; --muted:#667085; --brand:#1756ff; --brand-ink:#fff;
+      --border:#e6e8ee; --radius:14px; --shadow:0 6px 24px rgba(0,0,0,.08);
+      --danger:#e11d48; --gray:#6b7280;
+      --assessor:#2563eb; --assessor-dark:#1d4ed8;
+      --responder:#16a34a; --responder-dark:#15803d;
+      --admin:#7c3aed; --admin-dark:#6d28d9;
+    }
+    body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";color:#111;}
+    a{color:inherit}
+
+    /* LOGIN PAGE */
+    #loginPage{max-width:1000px;margin:0 auto;padding:24px;display:none;}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+    .brand img{height:40px}
+    .brand h1{font-size:20px;margin:0;color:#003366}
+    .hero{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+    .hero p{margin:8px 0 0 0;color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;}
+    .tag{display:inline-block;background:#eef2ff;color:#3b5bfd;font-weight:600;padding:6px 10px;border-radius:8px;font-size:12px}
+    h2{margin:0 0 6px 0;font-size:18px}
+    p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:56px;} /* make room for button */
+    input[type="text"], input[type="password"], input[type="date"], select{
+      width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;box-sizing:border-box;background:#fff;
+    }
+    .btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;
+      padding:10px 14px;border-radius:10px;border:0;background:var(--brand);color:var(--brand-ink);
+      font-weight:600;cursor:pointer;text-decoration:none;transition:transform .02s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:#eef1f7;color:#111}
+    .err{color:var(--danger);font-size:13px;display:none}
+    small{color:var(--muted)}
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px}
+    /* role accents + themed borders */
+    .grid > section.card:nth-child(1){ border-color: var(--assessor); }
+    .grid > section.card:nth-child(1) .tag{ background:#e0e7ff; color:#1d4ed8; }
+    .grid > section.card:nth-child(2){ border-color: var(--responder); }
+    .grid > section.card:nth-child(2) .tag{ background:#dcfce7; color:#166534; }
+    .grid > section.card:nth-child(3){ border-color: var(--admin); }
+    .grid > section.card:nth-child(3) .tag{ background:#f3e8ff; color:#6b21a8; }
+    /* center buttons bottom */
+    #assessorLoginBtn, #respLoginBtn, #adminLoginBtn{
+      position:absolute; left:50%; transform:translateX(-50%); bottom:18px; min-width:140px;
+    }
+    /* themed button colors */
+    #assessorLoginBtn{ background:var(--assessor); color:#fff; }
+    #assessorLoginBtn:hover{ background:var(--assessor-dark); }
+    #respLoginBtn{ background:var(--responder); color:#fff; }
+    #respLoginBtn:hover{ background:var(--responder-dark); }
+    #adminLoginBtn{ background:var(--admin); color:#fff; }
+    #adminLoginBtn:hover{ background:var(--admin-dark); }
+    /* themed input borders */
+    .grid > section.card:nth-child(1) input[type="text"],
+    .grid > section.card:nth-child(1) input[type="password"]{ border-color:var(--assessor); }
+    .grid > section.card:nth-child(2) input[type="text"],
+    .grid > section.card:nth-child(2) input[type="password"]{ border-color:var(--responder); }
+    .grid > section.card:nth-child(3) input[type="text"],
+    .grid > section.card:nth-child(3) input[type="password"]{ border-color:var(--admin); }
+
+    /* APP */
+    .container{max-width:1200px;margin:0 auto;padding:16px;display:none;}
+    h1{margin:0;font-size:22px;font-weight:bold;background:#003366;color:#fff;padding:10px;border-radius:6px;}
+    h3{margin:6px 0 16px 0}
+    .flexrow{display:flex;gap:12px;flex-wrap:wrap;}
+    .flexcol{display:flex;flex-direction:column;flex:1;min-width:180px;}
+    label{font-size:13px;color:#555;margin-bottom:4px;}
+    input,select,textarea{
+      padding:8px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      font-size:14px;
+      width:100%;
+      box-sizing:border-box;
+      text-align:center;
+      white-space:pre-wrap;
+      word-wrap:break-word;
+    }
+    textarea{resize:vertical;}
+    button{background:#1756ff;color:#fff;padding:8px 12px;border:0;border-radius:6px;cursor:pointer;}
+    button.ghost{background:#eee;color:#111;}
+    .icon-btn{background:none;border:none;cursor:pointer;font-size:18px;color:#d00;}
+    .cam-btn{background:none;border:none;cursor:pointer;font-size:20px;color:#1756ff;}
+    table{width:100%;border-collapse:collapse;margin-top:12px;overflow-x:auto;display:block;}
+    th,td{border:1px solid #ddd;padding:6px;text-align:left;font-size:14px;vertical-align:top;}
+    th{background:#f0f2f6;}
+    img.thumb { max-width: 150px; max-height: 120px; display: block; margin: 0 auto; border-radius: 4px; border: 1px solid #ccc; }
+    img.fullres { display: none; max-width: 100%; height: auto; }
+    @media print {.no-print {display:none !important;} img.thumb{display:none !important;} img.fullres{display:block !important;}}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+    @media(max-width:768px){h1{font-size:18px;}.flexcol{min-width:100%;}table{font-size:12px;}}
+    .violation-improvement { border-left: 6px solid green; }
+    .violation-major { border-left: 6px solid red; }
+    .hidden{display:none !important;}
+    .readonly { background: #f5f7fa; }
+    .admin-table { max-height:300px; overflow:auto; display:block; }
+  
+/* --- toast + lightbox (added) --- */
+.toast{position:fixed;right:16px;bottom:16px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;z-index:9999;
+box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;}
+.toast.show{opacity:1;transform:translateY(0);}
+.lightbox-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;display:none;}
+.lightbox-backdrop.active{display:block;}
+.lightbox-img{position:fixed;max-width:90vw;max-height:90vh;inset:0;margin:auto;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+
+  
+/* Login page header strip spans full width to align with cards */
+#loginPage .brand{
+  width:100%;
+  background:#003366;
+  color:#fff;
+  padding:10px;
+  border-radius:6px;
+  box-sizing:border-box;
+}
+#loginPage .brand h1{
+  background:transparent !important;
+  color:#fff !important;
+  padding:0;
+}
+
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+    /* Disabled state for the topbar PDF button */
+    #pdfBtn[disabled]{
+      opacity:.6;
+      cursor:not-allowed;
+      filter:grayscale(100%);
+    }
+    </style>
+    </head>
+<body>
+
+  <!-- LOGIN PAGE (same file) -->
+  <div id="loginPage">
+    <div class="brand">
+      <img src="https://dummyimage.com/100x40/000/fff.png&text=LOGO" alt="Logo">
+      <h1>5S Observation — Role Login</h1>
+    </div>
+
+    <div class="hero">
+      <strong>Pick your role to continue.</strong>
+      <p>All three roles require login. Your credentials are checked locally (demo). Replace with server auth for production.</p>
+    </div>
+
+    <div class="grid">
+      <!-- Assessor -->
+      <section class="card" aria-labelledby="assessor-title">
+        <span class="tag">Assessor</span>
+        <h2 id="assessor-title">Assessor Login</h2>
+        <p>Enter your credentials to access the Assessor area.</p>
+        <div class="row">
+          <input id="assessorUser" type="text" placeholder="Username">
+          <input id="assessorPass" type="password" placeholder="Password">
+          <button id="assessorLoginBtn" class="btn" type="button">Login</button>
+        </div>
+        <div id="assessorErr" class="err" role="alert">Invalid username or password.</div>
+      </section>
+
+      <!-- Responder -->
+      <section class="card" aria-labelledby="responder-title">
+        <span class="tag">Responder</span>
+        <h2 id="responder-title">Responder Login</h2>
+        <p>Login and enter your name for row filtering.</p>
+        <div class="row">
+          <input id="respUser" type="text" placeholder="Username">
+          <input id="respPass" type="password" placeholder="Password">
+          <input id="respName" type="text" placeholder="Your name">
+          <button id="respLoginBtn" class="btn" type="button">Login</button>
+        </div>
+        <div id="respErr" class="err" role="alert">Enter valid credentials and your name.</div>
+      </section>
+
+      <!-- Admin -->
+      <section class="card" aria-labelledby="admin-title">
+        <span class="tag">Admin</span>
+        <h2 id="admin-title">Admin Login</h2>
+        <p>Review submitted assessments and open them for responders.</p>
+        <div class="row">
+          <input id="adminUser" type="text" placeholder="Username">
+          <input id="adminPass" type="password" placeholder="Password">
+          <button id="adminLoginBtn" class="btn" type="button">Login</button>
+        </div>
+        <div id="adminErr" class="err" role="alert">Invalid username or password.</div>
+      </section>
+    </div>
+
+    <footer>
+      <span>All right reserved. Design and Developed by Ishan Kumara.© 2025.</span>
+    </footer>
+  </div>
+
+  <!-- APP (same file) -->
+  <div class="container" id="reportArea" aria-hidden="true">
+    <div class="topbar no-print">
+      <div><img src="https://dummyimage.com/100x40/000/fff.png&text=LOGO" alt="Logo" style="height:40px;"></div>
+      <div class="top-actions">
+        <button id="changeRoleBtn" class="ghost no-print" type="button">Change Role</button>
+        <button id="pdfBtn" type="button">Download PDF</button>
+        <button id="submitBtn" type="button" class="no-print">Submit</button>
+      </div>
+    </div>
+
+    <h1 id="mainTitle">5S Observation</h1>
+    <h3 id="subTitle"></h3>
+
+    <div class="card" id="assessmentCard">
+      <h3>Assessment Info</h3>
+      <div class="flexrow">
+        <div class="flexcol">
+          <label>Assessor 1</label>
+          <input type="text" id="assessor1" />
+        </div>
+        <div class="flexcol">
+          <label>Assessor 2</label>
+          <input type="text" id="assessor2" />
+        </div>
+        <div class="flexcol">
+          <label>Assessment Date</label>
+          <input type="date" id="assessmentDate" />
+        </div>
+        <div class="flexcol">
+          <label>Zone</label>
+          <select id="zoneSelect"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="violationsCard"><h3>Violations</h3>
+      <button id="addViolationBtn" class="no-print" type="button">Add Violation</button>
+      <table id="violationsTable">
+        <thead>
+          <tr>
+            <th>Violation Type</th>
+            <th>Description</th>
+            <th>Image</th>
+            <th>Responsible Person</th>
+            <th>Corrective Action</th>
+            <th>Corrective Image</th>
+            <th>Implementation Date</th>
+            <th class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Admin: Submitted assessments list -->
+    <div class="card hidden" id="adminAssessmentsCard">
+      <h3>Submitted Assessments</h3>
+      <div class="admin-table">
+        <table id="adminAssessmentsTable">
+          <thead>
+            <tr><th>Zone</th><th>Date</th><th>Responsible(s)</th><th class="no-print">Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  /* ---------- Demo auth (client-side only) ---------- */
+  const AUTH = {
+    assessor: { user: "admin", pass: "1234", flag: "assessor_authed_v11" },
+    responder: { user: "admin", pass: "1234", flag: "responder_authed_v11" },
+    admin: { user: "admin", pass: "1234", flag: "admin_authed_v11" },
+  };
+
+  /* ---------- Local storage keys ---------- */
+  const LS_KEY = "5s_assessment_v11_roles";
+  const SUB_KEY = "5s_submitted_assessments_v11";
+
+  /* ---------- App state ---------- */
+  let state = { violations: [] };
+  try { const s = localStorage.getItem(LS_KEY); if (s) state = JSON.parse(s); } catch(e){ state = { violations: [] }; }
+  let submittedAssessments = [];
+  try { const ss = localStorage.getItem(SUB_KEY); if (ss) submittedAssessments = JSON.parse(ss); } catch(e){ submittedAssessments = []; }
+
+  const zones = [
+    {name:"Zone 1", dept:"Knitting", desc:"Knitting office, Meeting room, Knitting floor, Knitting BP area, Development BP area"},
+    {name:"Zone 2", dept:"Knitting", desc:"Yarn stores, Development yarn stores, Training room, Steam machine area, Knitting rework area"},
+    {name:"Zone 3", dept:"Dye", desc:"Dye office, Dye floor, Fabric stores, Dye Lab, Dye chemical stores, Dye kitchen"},
+    {name:"Zone 4", dept:"Dye", desc:"Dye training room, Presetting area, Sorting area, RM stores, Dye rework area, Dye control room"},
+    {name:"Zone 5", dept:"Quality Assurance", desc:"QA office, QA training room, Knitting QA office, Knitting QA Area, Fabric inspection, QA Lab, QA Lab office, QA outsource"},
+    {name:"Zone 6", dept:"Human Resources", desc:"HR office, Medical Centre, Knowledge, HR training room, Board room, Locker area, Unloading bay"},
+    {name:"Zone 7", dept:"Engineering", desc:"Engineering office, Spare parts stores, Knitting workshop, Dyeing workshop, Electronic workshop, Washrooms"},
+    {name:"Zone 8", dept:"Finance, MOS, IE, Development, PCU, IT", desc:"Finance, MOS, IE, Development, PCU, IT"}
+  ];
+
+  /* ---------- DOM ---------- */
+  const loginPage = document.getElementById("loginPage");
+  const reportArea = document.getElementById("reportArea");
+  const changeRoleBtn = document.getElementById("changeRoleBtn");
+  const pdfBtn = document.getElementById("pdfBtn");
+  const submitBtn = document.getElementById("submitBtn");
+  const addBtn = document.getElementById("addViolationBtn");
+  const tableBody = document.querySelector("#violationsTable tbody");
+  const zoneSelect = document.getElementById("zoneSelect");
+  const mainTitle = document.getElementById("mainTitle");
+  const subTitle = document.getElementById("subTitle");
+  const dateInput = document.getElementById("assessmentDate");
+  const adminAssessmentsCard = document.getElementById("adminAssessmentsCard");
+  const adminAssessmentsTableBody = document.querySelector("#adminAssessmentsTable tbody");
+  const adminHeader = adminAssessmentsCard.querySelector("h3");
+
+  // login elements
+  const assessorUser = document.getElementById("assessorUser");
+  const assessorPass = document.getElementById("assessorPass");
+  const assessorLoginBtn = document.getElementById("assessorLoginBtn");
+  const assessorErr = document.getElementById("assessorErr");
+
+  const respUser = document.getElementById("respUser");
+  const respPass = document.getElementById("respPass");
+  const respName = document.getElementById("respName");
+  const respLoginBtn = document.getElementById("respLoginBtn");
+  const respErr = document.getElementById("respErr");
+
+  const adminUser = document.getElementById("adminUser");
+  const adminPass = document.getElementById("adminPass");
+  const adminLoginBtn = document.getElementById("adminLoginBtn");
+  const adminErr = document.getElementById("adminErr");
+
+  /* ---------- Role runtime ---------- */
+  let currentRole = null; // 'assessor' | 'responder' | 'admin'
+  let roleName = ""; // for responder filtering
+  let currentAssessmentId = null; // admin/responder context
+
+  /* ---------- Helpers ---------- */
+  /* --- helpers: toast + lightbox + reset (added) --- */
+  let toastEl = null, toastTimer = null;
+  function showToast(msg){
+    if(!toastEl){
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 2000);
+  }
+
+  let lbBackdrop = null, lbImg = null;
+  function ensureLightbox(){
+    if(lbBackdrop) return;
+    lbBackdrop = document.createElement('div');
+    lbBackdrop.className = 'lightbox-backdrop';
+    lbImg = document.createElement('img');
+    lbImg.className = 'lightbox-img';
+    lbBackdrop.appendChild(lbImg);
+    document.body.appendChild(lbBackdrop);
+    lbBackdrop.addEventListener('click', ()=> lbBackdrop.classList.remove('active'));
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ lbBackdrop.classList.remove('active'); }});
+  }
+  function openLightbox(src){ ensureLightbox(); lbImg.src = src; lbBackdrop.classList.add('active'); }
+
+  function resetToFresh(){
+    // reset inputs and state to original blank state without touching layout
+    state.violations = [];
+    saveState();
+    const a1 = document.getElementById("assessor1");
+    const a2 = document.getElementById("assessor2");
+    const d  = document.getElementById("assessmentDate");
+    if (a1) a1.value = "";
+    if (a2) a2.value = "";
+    if (d)  d.value  = "";
+    if (zoneSelect) zoneSelect.value = 0;
+    currentAssessmentId = null;
+    updateTitles();
+    renderTable();
+    renderAdminTable();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  
+  // Minimal patch: quota-safe storage writer (no layout/function changes elsewhere)
+  function safeSetItem(k, v){
+    try { localStorage.setItem(k, v); return true; }
+    catch(e){ try { sessionStorage.setItem(k, v); } catch(_) {} return false; }
+  }
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ try{ sessionStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(_){} } }
+  function saveSubmitted(){ try{ localStorage.setItem(SUB_KEY, JSON.stringify(submittedAssessments)); } catch(e){ try{ sessionStorage.setItem(SUB_KEY, JSON.stringify(submittedAssessments)); } catch(_){} } }
+  function readFileAsDataUrl(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+  function updateTitles(){ const zone = zones[zoneSelect.value] || zones[0]; const date = dateInput.value || ""; mainTitle.textContent = `5S Observation – ${zone.name} – ${zone.dept}${date?(" – "+date):""}`; subTitle.textContent = zone.desc; }
+  function showLogin(){
+    loginPage.style.display = "block"; reportArea.style.display = "none";
+    // clear login inputs & errors whenever showing login
+    assessorUser.value = ""; assessorPass.value = ""; assessorErr.style.display = "none";
+    respUser.value = ""; respPass.value = ""; respName.value = ""; respErr.style.display = "none";
+    adminUser.value = ""; adminPass.value = ""; adminErr.style.display = "none";
+  }
+  function showApp(){ loginPage.style.display = "none"; reportArea.style.display = "block"; reportArea.setAttribute("aria-hidden","false"); }
+
+  function renderZones(){ zoneSelect.innerHTML = zones.map((z,i)=>`<option value="${i}">${z.name}</option>`).join(""); updateTitles(); }
+  zoneSelect.onchange = ()=>{ updateTitles(); saveState(); };
+
+  function parseHash(){
+    const h = (location.hash || "").replace(/^#/, "");
+    if (!h) return { role: null, name: "" };
+    if (h.startsWith("responder")) {
+      let name = "";
+      const m = h.match(/name=([^&]+)/i);
+      if (m) name = decodeURIComponent(m[1]);
+      return { role: "responder", name };
+    }
+    if (h.startsWith("admin")) return { role: "admin", name: "" };
+    if (h.startsWith("assessor")) return { role: "assessor", name: "" };
+    return { role: null, name: "" };
+  }
+
+  function applyRoleUI(){
+    if (currentRole === 'assessor') {
+      // Show entry tools for assessor
+      const ac = document.getElementById('assessmentCard'); if (ac) ac.classList.remove('hidden');
+      const vc = document.getElementById('violationsCard'); if (vc) vc.classList.remove('hidden');
+      addBtn.classList.remove('hidden'); pdfBtn.classList.remove('hidden'); submitBtn.classList.remove('hidden');
+      pdfBtn.disabled = true;
+pdfBtn.setAttribute('aria-disabled','true');
+pdfBtn.title = 'Only Admin can export PDF';
+adminAssessmentsCard.classList.add('hidden');
+    } else if (currentRole === 'responder') {
+      // Show entry tools for responder
+      const ac = document.getElementById('assessmentCard'); if (ac) ac.classList.remove('hidden');
+      const vc = document.getElementById('violationsCard'); if (vc) vc.classList.remove('hidden');
+      addBtn.classList.add('hidden'); pdfBtn.classList.add('hidden'); submitBtn.classList.remove('hidden');
+      adminAssessmentsCard.classList.add('hidden');
+    } else if (currentRole === 'admin') {
+// Hide entry tools for admin; keep only Submitted Assessments card (Open/Delete/Clear All available)
+      const ac = document.getElementById('assessmentCard'); if (ac) ac.classList.add('hidden');
+      const vc = document.getElementById('violationsCard'); if (vc) vc.classList.add('hidden');
+      addBtn.classList.add('hidden'); pdfBtn.classList.remove('hidden'); pdfBtn.disabled = false;
+pdfBtn.removeAttribute('aria-disabled');
+pdfBtn.title = 'Download PDF';
+submitBtn.classList.add('hidden');
+      adminAssessmentsCard.classList.remove('hidden');
+      ensureClearAllButton();
+    
+}
+    updateTitles();
+  }
+
+  function renderTable(){
+    let toRender = state.violations.slice();
+    // Sort: Improvement first, Major last
+    toRender.sort((a,b)=>((a.type==='Major Violation') - (b.type==='Major Violation')));
+    if (currentRole === 'responder') {
+      toRender = toRender.filter(v => (v.responsible || "").trim().toLowerCase() === (roleName || "").trim().toLowerCase());
+      toRender.sort((a,b)=>((a.type==='Major Violation') - (b.type==='Major Violation')));
+    }
+    tableBody.innerHTML = toRender.map(v=>`
+      <tr class="${v.type==="Major Violation" ? "violation-major" : "violation-improvement"}">
+        <td>
+          <select data-id="${v.id}" class="typeSel">
+            <option ${v.type==="Improvement Opportunity"?"selected":""}>Improvement Opportunity</option>
+            <option ${v.type==="Major Violation"?"selected":""}>Major Violation</option>
+          </select>
+        </td>
+        <td><textarea data-id="${v.id}" class="descInput">${v.description||""}</textarea></td>
+        <td>
+          ${v.image?`<img class="thumb" src="${v.image}"/><img class="fullres" src="${v.image}"/>`:""}
+          <br>
+          <button type="button" class="cam-btn no-print" data-id="${v.id}" data-role="image">📷</button>
+          <input type="file" accept="image/*" class="no-print upload-btn" data-id="${v.id}" data-role="image">
+        </td>
+        <td><input type="text" data-id="${v.id}" class="respInput" value="${v.responsible||""}"></td>
+        <td><textarea data-id="${v.id}" class="corrInput">${v.corrective||""}</textarea></td>
+        <td>
+          ${v.corrImage?`<img class="thumb" src="${v.corrImage}"/><img class="fullres" src="${v.corrImage}"/>`:""}
+          <br>
+          <button type="button" class="cam-btn no-print" data-id="${v.id}" data-role="corr">📷</button>
+          <input type="file" accept="image/*" class="no-print upload-btn" data-id="${v.id}" data-role="corr">
+        </td>
+        <td><input type="date" data-id="${v.id}" class="implDate" value="${v.implDate||""}"></td>
+        <td class="no-print"><button type="button" class="icon-btn delBtn" data-id="${v.id}">🗑️</button></td>
+      </tr>`).join("");
+    attachRowHandlers();
+    applyPermissionsToRenderedRows();
+    updateTitles();
+  }
+
+  
+  function attachRowHandlers(){
+    // Type change
+    document.querySelectorAll(".typeSel").forEach(sel=>{
+      sel.onchange = ()=>{
+        const it = state.violations.find(x=>x.id===sel.dataset.id);
+        if(!it) return;
+        it.type = sel.value;
+        saveState();
+        renderTable(); // refresh row classes and sorting (Major last)
+        applyPermissionsToRenderedRows();
+      };
+    });
+    // Description
+    document.querySelectorAll(".descInput").forEach(inp=>{
+      inp.oninput = ()=>{
+        const it = state.violations.find(x=>x.id===inp.dataset.id);
+        if(!it) return;
+        it.description = inp.value;
+        saveState();
+      };
+    });
+    // Responsible
+    document.querySelectorAll(".respInput").forEach(inp=>{
+      inp.oninput = ()=>{
+        const it = state.violations.find(x=>x.id===inp.dataset.id);
+        if(!it) return;
+        it.responsible = inp.value;
+        saveState();
+        renderAdminTable();
+      };
+    });
+    // Corrective
+    document.querySelectorAll(".corrInput").forEach(inp=>{
+      inp.oninput = ()=>{
+        const it = state.violations.find(x=>x.id===inp.dataset.id);
+        if(!it) return;
+        it.corrective = inp.value;
+        saveState();
+      };
+    });
+    // Implementation date
+    document.querySelectorAll(".implDate").forEach(inp=>{
+      inp.onchange = ()=>{
+        const it = state.violations.find(x=>x.id===inp.dataset.id);
+        if(!it) return;
+        it.implDate = inp.value;
+        saveState();
+      };
+    });
+    // Delete row (assessor only)
+    document.querySelectorAll(".delBtn").forEach(btn=>{
+      btn.onclick = ()=>{
+        if (currentRole !== 'assessor') { alert("Only Assessors can delete violations."); return; }
+        state.violations = state.violations.filter(x=>x.id!==btn.dataset.id);
+        saveState();
+        renderTable();
+        renderAdminTable();
+      };
+    });
+    // Camera buttons
+    document.querySelectorAll(".cam-btn").forEach(btn=>{
+      btn.onclick = ()=>{
+        const input = document.createElement("input");
+        input.type="file";
+        input.accept="image/*";
+        input.capture="environment";
+        input.onchange = async ev=>{
+          const file = ev.target.files[0];
+          if(!file) return;
+          const data = await readFileAsDataUrl(file);
+          const it = state.violations.find(x=>x.id===btn.dataset.id);
+          if(!it) return;
+          if (btn.dataset.role === 'image'){
+            if (currentRole !== 'assessor') { alert("Only Assessors can add violation images."); return; }
+            it.image = data;
+          } else {
+            if (currentRole !== 'responder') { alert("Only Responders can add corrective images."); return; }
+            it.corrImage = data;
+          }
+          saveState();
+          renderTable();
+          renderAdminTable();
+        };
+        input.click();
+      };
+    });
+    // Upload inputs
+    document.querySelectorAll(".upload-btn").forEach(inp=>{
+      inp.onchange = async ev=>{
+        const file = ev.target.files[0];
+        if(!file) return;
+        const data = await readFileAsDataUrl(file);
+        const it = state.violations.find(x=>x.id===inp.dataset.id);
+        if(!it) return;
+        if (inp.dataset.role === 'image'){
+          if (currentRole !== 'assessor') { alert("Only Assessors can upload violation images."); inp.value = ""; return; }
+          it.image = data;
+        } else {
+          if (currentRole !== 'responder') { alert("Only Responders can upload corrective images."); inp.value = ""; return; }
+          it.corrImage = data;
+        }
+        saveState();
+        renderTable();
+        renderAdminTable();
+      };
+    });
+  }
+
+
+  /* --- image click preview (added) --- */
+  document.addEventListener('click', (e)=>{
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('thumb')){
+      openLightbox(t.src);
+    }
+  });
+
+  addBtn.onclick = ()=>{
+    if (currentRole !== 'assessor') { alert("Only Assessors can add violations."); return; }
+    const id = Math.random().toString(36).slice(2);
+    state.violations.push({id, type:"Improvement Opportunity", description:"", responsible:"", corrective:"", implDate:"", image:"", corrImage:""});
+    saveState();
+    renderTable();
+  };
+
+  submitBtn.onclick = ()=>{
+    const date = document.getElementById("assessmentDate").value;
+    if (!date && currentRole === 'assessor') {
+      if (!confirm("Assessment date is empty. Submit anyway?")) return;
+    }
+    if (currentRole === 'assessor') {
+      const assessmentId = Math.random().toString(36).slice(2);
+      const assessment = {
+        id: assessmentId,
+        zoneIndex: zoneSelect.value,
+        date: date || "",
+        assessor1: document.getElementById("assessor1").value || "",
+        assessor2: document.getElementById("assessor2").value || "",
+        createdAt: new Date().toISOString(),
+        violations: JSON.parse(JSON.stringify(state.violations || []))
+      };
+      submittedAssessments.unshift(assessment);
+      saveSubmitted();
+      state.violations = [];
+      saveState();
+      document.getElementById("assessor1").value = "";
+      document.getElementById("assessor2").value = "";
+      document.getElementById("assessmentDate").value = "";
+      zoneSelect.value = 0;
+      updateTitles();
+      renderTable();
+      renderAdminTable();
+      showToast("Assessment submitted. Admin can open it for responders."); resetToFresh();
+      return;
+    } else if (currentRole === 'responder') {
+      // save responder updates back into the same assessment if opened via admin; otherwise just save local state
+      saveState();
+      if (currentAssessmentId) {
+        const idx = submittedAssessments.findIndex(a=>a.id===currentAssessmentId);
+        if (idx !== -1) {
+          submittedAssessments[idx].violations = JSON.parse(JSON.stringify(state.violations));
+          saveSubmitted();
+        }
+      }
+      showToast("Responder updates saved."); resetToFresh();
+      renderAdminTable();
+      return;
+    } else {
+      saveState();
+      showToast("Admin saved (local)."); resetToFresh();
+      return;
+    }
+  };
+
+  pdfBtn.onclick = async ()=>{
+  // Admin-only export gate
+  if (typeof currentRole === 'undefined' || currentRole !== 'admin') { 
+    alert("Only Admin can generate PDF."); 
+    return; 
+  }
+
+  // Hide UI-only controls
+  document.querySelectorAll(".no-print").forEach(el=>el.style.display="none");
+
+  // Neutralize field chrome (borders/bg/shadows) for clean capture
+  const styledFields = document.querySelectorAll("input, select, textarea");
+  const restoreFieldStyles = [];
+  styledFields.forEach(el=>{
+    const orig = {
+      display: el.style.display,
+      border: el.style.border,
+      background: el.style.background,
+      boxShadow: el.style.boxShadow,
+      outline: el.style.outline
+    };
+    restoreFieldStyles.push(()=>{
+      el.style.display = orig.display;
+      el.style.border = orig.border;
+      el.style.background = orig.background;
+      el.style.boxShadow = orig.boxShadow;
+      el.style.outline = orig.outline;
+    });
+    el.style.border = "none";
+    el.style.background = "transparent";
+    el.style.boxShadow = "none";
+    el.style.outline = "none";
+  });
+
+  // Replace inputs/selects/textareas with plain text clones so values are fully visible
+  const report = document.getElementById("reportArea");
+  const replacements = [];
+  report.querySelectorAll("input, select, textarea").forEach(el=>{
+    let text = "";
+    if (el.tagName === "SELECT") {
+      const opt = el.options[el.selectedIndex];
+      text = opt ? opt.text : "";
+    } else {
+      text = el.value || "";
+    }
+    const clone = document.createElement("div");
+    const cs = getComputedStyle(el);
+    clone.textContent = text;
+    clone.style.whiteSpace = "pre-wrap";
+    clone.style.wordBreak = "break-word";
+    clone.style.fontSize = cs.fontSize;
+    clone.style.lineHeight = cs.lineHeight;
+    clone.style.minHeight = Math.max(24, el.scrollHeight || el.offsetHeight || 24) + "px";
+    clone.style.padding = "6px 0";
+    clone.style.background = "transparent";
+    clone.style.color = "#111";
+    el.insertAdjacentElement("beforebegin", clone);
+    const prevDisplay = el.style.display;
+    el.style.display = "none";
+    replacements.push(()=>{ clone.remove(); el.style.display = prevDisplay; });
+  });
+
+  // Build the Assessment Info header
+  const a1 = document.getElementById("assessor1");
+  const a2 = document.getElementById("assessor2");
+  const d  = document.getElementById("assessmentDate");
+  const zoneSelect = document.getElementById("zoneSelect");
+  const z  = (typeof zones !== 'undefined' && zones && zones[zoneSelect?.value]) ? zones[zoneSelect.value] : {name:"",dept:""};
+
+  const infoText = document.createElement("div");
+  infoText.innerHTML = `<p><b>Assessor 1:</b> ${a1?.value||""}</p>
+                        <p><b>Assessor 2:</b> ${a2?.value||""}</p>
+                        <p><b>Date:</b> ${d?.value||""}</p>
+                        <p><b>Zone:</b> ${z.name} - ${z.dept}</p>`;
+  const card = document.getElementById("assessmentCard");
+  card.style.display="none";
+  card.parentNode.insertBefore(infoText, card.nextSibling);
+
+  infoText.style.margin = "0 0 32px 0";
+infoText.style.paddingBottom = "8px";
+infoText.style.borderBottom = "1px solid #e5e7eb";
+
+const _pdfSpacer = document.createElement("div");
+_pdfSpacer.style.height = "32px";
+infoText.after(_pdfSpacer);
+try {
+    const canvas = await html2canvas(report,{scale:2});
+    const imgData = canvas.toDataURL("image/png");
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p","pt","a4");
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const imgProps = pdf.getImageProperties(imgData);
+    const pdfWidth = pageWidth;
+    const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+    pdf.addImage(imgData,"PNG",0,0,pdfWidth,pdfHeight);
+    pdf.save("5S_Assessment.pdf");
+  } finally {
+    // Restore UI
+    infoText.remove();
+    
+if (typeof _pdfSpacer !== 'undefined' && _pdfSpacer && _pdfSpacer.parentNode) { _pdfSpacer.remove(); }
+card.style.display="";
+    replacements.forEach(fn=>fn());
+    restoreFieldStyles.forEach(fn=>fn());
+    document.querySelectorAll(".no-print").forEach(el=>el.style.display="");
+  }
+};
+
+  /* ---------- Admin list & open ---------- */
+  function renderAdminTable(){
+    if (!adminAssessmentsCard) return;
+    ensureClearAllButton();
+    adminAssessmentsTableBody.innerHTML = submittedAssessments.map(a=>{
+      const zone = zones[a.zoneIndex] ? zones[a.zoneIndex].name : "Zone";
+      const responsibles = Array.from(new Set((a.violations||[]).map(v=> (v.responsible||"").trim()).filter(Boolean))).join(", ") || "-";
+      return `<tr>
+        <td>${zone}</td>
+        <td>${a.date||a.createdAt.split("T")[0]}</td>
+        <td>${responsibles}</td>
+        <td class="no-print">
+          <button data-id="${a.id}" class="pdfAssessmentBtn">PDF</button>
+          <button data-id="${a.id}" class="openAssessmentBtn" style="margin-left:6px;">Open</button>
+          <button data-id="${a.id}" class="deleteAssessmentBtn" style="margin-left:6px;background:${getComputedStyle(document.documentElement).getPropertyValue('--danger')||'#e11d48'};">Delete</button>
+        </td>
+      </tr>`;
+    }).join("");
+    document.querySelectorAll(".openAssessmentBtn").forEach(btn=>btn.onclick = ()=>{
+      const id = btn.dataset.id;
+      openAssessmentForAdmin(id);
+    });
+    document.querySelectorAll(".deleteAssessmentBtn").forEach(btn=>btn.onclick = ()=>{
+      const id = btn.dataset.id;
+      if (!confirm("Delete this submitted assessment?")) return;
+      const idx = submittedAssessments.findIndex(a=>a.id===id);
+      if (idx !== -1) {
+        submittedAssessments.splice(idx,1);
+        saveSubmitted();
+        renderAdminTable();
+      }
+    });
+  }
+
+  function ensureClearAllButton(){
+    if (!adminHeader) return;
+    if (document.getElementById("clearAssessmentsBtn")) return;
+    const btn = document.createElement("button");
+    btn.id = "clearAssessmentsBtn";
+    btn.textContent = "Clear All";
+    btn.className = "no-print";
+    btn.style.marginLeft = "8px";
+    btn.style.background = "var(--gray)";
+    btn.onclick = ()=>{
+      if (!confirm("This will remove all submitted assessments. Continue?")) return;
+      submittedAssessments = [];
+      saveSubmitted();
+      renderAdminTable();
+    };
+    adminHeader.appendChild(btn);
+  }
+
+  // Open assessment in ADMIN view (keeps Admin role so PDF covers both assessor & responder data)
+  function openAssessmentForAdmin(assessmentId){
+    const assessment = submittedAssessments.find(a=>a.id===assessmentId);
+    if (!assessment) { alert("Assessment not found."); return; }
+    state.violations = JSON.parse(JSON.stringify(assessment.violations || []));
+    zoneSelect.value = assessment.zoneIndex || 0;
+    document.getElementById("assessmentDate").value = assessment.date || "";
+    document.getElementById("assessor1").value = assessment.assessor1 || "";
+    document.getElementById("assessor2").value = assessment.assessor2 || "";
+    updateTitles();
+    saveState();
+    currentAssessmentId = assessmentId;
+    currentRole = 'admin';  // stay admin; can export PDF
+    applyRoleUI();
+    renderTable();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ---------- Permissions ---------- */
+  function applyPermissionsToRenderedRows(){
+    document.querySelectorAll("#violationsTable tbody tr").forEach(row=>{
+      const typeSel = row.querySelector(".typeSel");
+      const descInput = row.querySelector(".descInput");
+      const imageButtons = Array.from(row.querySelectorAll(".cam-btn"));
+      const uploadInputs = Array.from(row.querySelectorAll(".upload-btn"));
+      const respInput = row.querySelector(".respInput");
+      const corrInput = row.querySelector(".corrInput");
+      const corrImgButtons = Array.from(row.querySelectorAll("[data-role='corr']"));
+      const implDate = row.querySelector(".implDate");
+      const delBtn = row.querySelector(".delBtn");
+
+      if (currentRole === 'assessor') {
+        if (typeSel) { typeSel.disabled = false; typeSel.classList.remove('readonly'); }
+        if (descInput) { descInput.readOnly = false; descInput.classList.remove('readonly'); }
+        imageButtons.forEach(b=>b.style.display = 'inline-block');
+        uploadInputs.forEach(i=>{ if (i.dataset.role === 'image') i.style.display='inline-block'; });
+        if (respInput) { respInput.readOnly = false; respInput.classList.remove('readonly'); }
+        if (corrInput) { corrInput.readOnly = true; corrInput.classList.add('readonly'); }
+        corrImgButtons.forEach(b=>b.style.display = 'none');
+        uploadInputs.forEach(i=>{ if (i.dataset.role === 'corr') i.style.display='none'; });
+        if (implDate) { implDate.disabled = true; implDate.classList.add('readonly'); }
+        if (delBtn) delBtn.style.display = '';
+      } else if (currentRole === 'responder') {
+        if (typeSel) { typeSel.disabled = true; typeSel.classList.add('readonly'); }
+        if (descInput) { descInput.readOnly = true; descInput.classList.add('readonly'); }
+        imageButtons.forEach(b=>b.style.display = 'none');
+        uploadInputs.forEach(i=>{ if (i.dataset.role === 'image') i.style.display='none'; });
+        if (respInput) { respInput.readOnly = true; respInput.classList.add('readonly'); }
+        const assigned = (respInput && respInput.value||"").trim().toLowerCase();
+        if (assigned === (roleName||"").trim().toLowerCase()) {
+          if (corrInput) { corrInput.readOnly = false; corrInput.classList.remove('readonly'); }
+          corrImgButtons.forEach(b=>b.style.display = 'inline-block');
+          uploadInputs.forEach(i=>{ if (i.dataset.role === 'corr') i.style.display='inline-block'; });
+          if (implDate) { implDate.disabled = false; implDate.classList.remove('readonly'); }
+        } else {
+          if (corrInput) { corrInput.readOnly = true; corrInput.classList.add('readonly'); }
+          corrImgButtons.forEach(b=>b.style.display = 'none');
+          uploadInputs.forEach(i=>{ if (i.dataset.role === 'corr') i.style.display='none'; });
+          if (implDate) { implDate.disabled = true; implDate.classList.add('readonly'); }
+        }
+        if (delBtn) delBtn.style.display = 'none';
+      } else { // admin
+        if (typeSel) { typeSel.disabled = true; typeSel.classList.add('readonly'); }
+        if (descInput) { descInput.readOnly = true; descInput.classList.add('readonly'); }
+        imageButtons.forEach(b=>b.style.display = 'none');
+        uploadInputs.forEach(i=>i.style.display='none');
+        if (respInput) { respInput.readOnly = true; respInput.classList.add('readonly'); }
+        if (corrInput) { corrInput.readOnly = true; corrInput.classList.add('readonly'); }
+        corrImgButtons.forEach(b=>b.style.display = 'none');
+        if (implDate) { implDate.disabled = true; implDate.classList.add('readonly'); }
+        if (delBtn) delBtn.style.display = 'none';
+      }
+    });
+  }
+
+  /* ---------- Auth helpers ---------- */
+  function login(role, user, pass){
+    const cfg = AUTH[role];
+    return (user === cfg.user && pass === cfg.pass);
+  }
+  function setAuthed(role, val){ localStorage.setItem(AUTH[role].flag, val ? "1" : ""); }
+  function isAuthed(role){ return localStorage.getItem(AUTH[role].flag) === "1"; }
+  function clearAllAuth(){ Object.keys(AUTH).forEach(r=> localStorage.removeItem(AUTH[r].flag)); }
+
+  /* ---------- Login wiring ---------- */
+  assessorLoginBtn.addEventListener('click', function(){
+    const ok = login("assessor", (assessorUser.value||"").trim(), (assessorPass.value||"").trim());
+    if (ok) {
+      setAuthed("assessor", true);
+      // clear inputs immediately after success
+      assessorUser.value = ""; assessorPass.value = ""; assessorErr.style.display = "none";
+      
+      // Reset to original state on Assessor login
+      state = { violations: [] };
+      saveState();
+      try {
+        document.getElementById("assessor1").value = "";
+        document.getElementById("assessor2").value = "";
+        document.getElementById("assessmentDate").value = "";
+        if (zoneSelect) zoneSelect.value = 0;
+        updateTitles();
+        renderTable();
+      } catch(e){}
+      location.hash = "assessor";
+    } else { assessorErr.style.display = "block"; }
+  });
+  assessorPass.addEventListener('keydown', e => { if (e.key === 'Enter') assessorLoginBtn.click(); });
+
+  respLoginBtn.addEventListener('click', function(){
+    const ok = login("responder", (respUser.value||"").trim(), (respPass.value||"").trim());
+    const name = (respName.value||"").trim();
+    if (ok && name) {
+      setAuthed("responder", true);
+      respUser.value = ""; respPass.value = ""; respName.value = ""; respErr.style.display = "none";
+      location.hash = "responder:name=" + encodeURIComponent(name);
+    } else { respErr.style.display = "block"; }
+  });
+  respPass.addEventListener('keydown', e => { if (e.key === 'Enter') respLoginBtn.click(); });
+  respName.addEventListener('keydown', e => { if (e.key === 'Enter') respLoginBtn.click(); });
+
+  adminLoginBtn.addEventListener('click', function(){
+    const ok = login("admin", (adminUser.value||"").trim(), (adminPass.value||"").trim());
+    if (ok) {
+      setAuthed("admin", true);
+      adminUser.value = ""; adminPass.value = ""; adminErr.style.display = "none";
+      location.hash = "admin";
+    } else { adminErr.style.display = "block"; }
+  });
+  adminPass.addEventListener('keydown', e => { if (e.key === 'Enter') adminLoginBtn.click(); });
+
+  changeRoleBtn.onclick = ()=>{
+    clearAllAuth();
+    location.hash = "";
+    showLogin();
+  };
+
+  /* ---------- Initialize ---------- */
+  function enforceRoleAuth(targetRole){
+    if (!targetRole) return false;
+    if (!isAuthed(targetRole)) { showLogin(); return false; }
+    return true;
+  }
+
+  function initFromHash(){
+    const parsed = (function(){ const h=(location.hash||"").replace(/^#/,""); 
+      if (!h) return {role:null,name:""};
+      if (h.startsWith("responder")){const m=h.match(/name=([^&]+)/i);return{role:"responder",name:m?decodeURIComponent(m[1]):""};}
+      if (h.startsWith("admin")) return {role:"admin",name:""};
+      if (h.startsWith("assessor")) return {role:"assessor",name:""};
+      return {role:null,name:""}; 
+  // Delegated handler for Admin PDF per-row button (robust wiring)
+  document.addEventListener('click', async (ev)=>{
+    const btn = ev.target.closest('.pdfAssessmentBtn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const assessment = submittedAssessments.find(x=>x.id===id);
+    if (!assessment) { alert("Assessment not found."); return; }
+
+    // Load assessment data into UI
+    state.violations = JSON.parse(JSON.stringify(assessment.violations || []));
+    zoneSelect.value = assessment.zoneIndex || 0;
+    document.getElementById("assessmentDate").value = assessment.date || "";
+    document.getElementById("assessor1").value = assessment.assessor1 || "";
+    document.getElementById("assessor2").value = assessment.assessor2 || "";
+    updateTitles(); saveState();
+    currentAssessmentId = id;
+    currentRole = 'admin';
+    applyRoleUI();
+    renderTable();
+
+    // Ensure sections are visible for capture, admin list hidden
+    const ac = document.getElementById('assessmentCard');
+    const vc = document.getElementById('violationsCard');
+    const adminCard = document.getElementById('adminAssessmentsCard');
+    const wasACHidden = ac && ac.classList.contains('hidden');
+    const wasVCHidden = vc && vc.classList.contains('hidden');
+    const wasAdminHidden = adminCard && adminCard.classList.contains('hidden');
+    if (ac) ac.classList.remove('hidden');
+    if (vc) vc.classList.remove('hidden');
+    if (adminCard) adminCard.classList.add('hidden');
+
+    try{
+      if (typeof pdfBtn.onclick === "function") {
+        await pdfBtn.onclick();
+      } else {
+        alert("PDF export not available.");
+      }
+    } finally {
+      if (ac && wasACHidden) ac.classList.add('hidden');
+      if (vc && wasVCHidden) vc.classList.add('hidden');
+      if (adminCard && !wasAdminHidden) adminCard.classList.remove('hidden');
+      currentRole = 'admin';
+      applyRoleUI();
+      renderAdminTable();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  });
+
+})();
+
+    if (!parsed.role) { showLogin(); return; }
+    if (!enforceRoleAuth(parsed.role)) return;
+
+    currentRole = parsed.role;
+    roleName = parsed.name || "";
+    showApp();
+    applyRoleUI();
+    renderTable();
+    renderAdminTable();
+  }
+
+  (function boot(){
+    renderZones();
+    initFromHash();
+    window.addEventListener('hashchange', initFromHash);
+  
+  // Delegated handler for Admin PDF per-row button (robust wiring)
+  document.addEventListener('click', async (ev)=>{
+    const btn = ev.target.closest('.pdfAssessmentBtn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const assessment = submittedAssessments.find(x=>x.id===id);
+    if (!assessment) { alert("Assessment not found."); return; }
+
+    // Load assessment data into UI
+    state.violations = JSON.parse(JSON.stringify(assessment.violations || []));
+    zoneSelect.value = assessment.zoneIndex || 0;
+    document.getElementById("assessmentDate").value = assessment.date || "";
+    document.getElementById("assessor1").value = assessment.assessor1 || "";
+    document.getElementById("assessor2").value = assessment.assessor2 || "";
+    updateTitles(); saveState();
+    currentAssessmentId = id;
+    currentRole = 'admin';
+    applyRoleUI();
+    renderTable();
+
+    // Ensure sections are visible for capture, admin list hidden
+    const ac = document.getElementById('assessmentCard');
+    const vc = document.getElementById('violationsCard');
+    const adminCard = document.getElementById('adminAssessmentsCard');
+    const wasACHidden = ac && ac.classList.contains('hidden');
+    const wasVCHidden = vc && vc.classList.contains('hidden');
+    const wasAdminHidden = adminCard && adminCard.classList.contains('hidden');
+    if (ac) ac.classList.remove('hidden');
+    if (vc) vc.classList.remove('hidden');
+    if (adminCard) adminCard.classList.add('hidden');
+
+    try{
+      if (typeof pdfBtn.onclick === "function") {
+        await pdfBtn.onclick();
+      } else {
+        alert("PDF export not available.");
+      }
+    } finally {
+      if (ac && wasACHidden) ac.classList.add('hidden');
+      if (vc && wasVCHidden) vc.classList.add('hidden');
+      if (adminCard && !wasAdminHidden) adminCard.classList.remove('hidden');
+      currentRole = 'admin';
+      applyRoleUI();
+      renderAdminTable();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  });
+
+})();
+
+  // Delegated handler for Admin PDF per-row button (robust wiring)
+  document.addEventListener('click', async (ev)=>{
+    const btn = ev.target.closest('.pdfAssessmentBtn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const assessment = submittedAssessments.find(x=>x.id===id);
+    if (!assessment) { alert("Assessment not found."); return; }
+
+    // Load assessment data into UI
+    state.violations = JSON.parse(JSON.stringify(assessment.violations || []));
+    zoneSelect.value = assessment.zoneIndex || 0;
+    document.getElementById("assessmentDate").value = assessment.date || "";
+    document.getElementById("assessor1").value = assessment.assessor1 || "";
+    document.getElementById("assessor2").value = assessment.assessor2 || "";
+    updateTitles(); saveState();
+    currentAssessmentId = id;
+    currentRole = 'admin';
+    applyRoleUI();
+    renderTable();
+
+    // Ensure sections are visible for capture, admin list hidden
+    const ac = document.getElementById('assessmentCard');
+    const vc = document.getElementById('violationsCard');
+    const adminCard = document.getElementById('adminAssessmentsCard');
+    const wasACHidden = ac && ac.classList.contains('hidden');
+    const wasVCHidden = vc && vc.classList.contains('hidden');
+    const wasAdminHidden = adminCard && adminCard.classList.contains('hidden');
+    if (ac) ac.classList.remove('hidden');
+    if (vc) vc.classList.remove('hidden');
+    if (adminCard) adminCard.classList.add('hidden');
+
+    try{
+      if (typeof pdfBtn.onclick === "function") {
+        await pdfBtn.onclick();
+      } else {
+        alert("PDF export not available.");
+      }
+    } finally {
+      if (ac && wasACHidden) ac.classList.add('hidden');
+      if (vc && wasVCHidden) vc.classList.add('hidden');
+      if (adminCard && !wasAdminHidden) adminCard.classList.remove('hidden');
+      currentRole = 'admin';
+      applyRoleUI();
+      renderAdminTable();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+  });
+
+})();</script>
+
+
+<!-- === SharePoint Adapter (improved site URL detection) === -->
+<script>
+(async function(){
+  const SP_CFG = {
+    siteRelUrl: (function(){
+      if (typeof _spPageContextInfo !== "undefined" && _spPageContextInfo && _spPageContextInfo.webServerRelativeUrl) {
+        return _spPageContextInfo.webServerRelativeUrl;
+      }
+      try{
+        const p = (location && location.pathname) || "";
+        const m = p.match(/^\/(sites|teams)\/[^\/]+/i);
+        return m ? m[0] : "";
+      }catch(e){ return ""; }
+    })(),
+    assessmentsList: "5S_Assessments",
+    violationsList: "5S_Violations"
+  };
+
+  async function spDigest(){
+    const r = await fetch(SP_CFG.siteRelUrl + "/_api/contextinfo", {
+      method:"POST",
+      headers:{ "Accept":"application/json;odata=nometadata" }
+    });
+    const j = await r.json();
+    return j.FormDigestValue;
+  }
+  async function spGet(url){
+    const r = await fetch(url, { headers:{ "Accept":"application/json;odata=nometadata" }});
+    if(!r.ok) throw new Error("GET " + url + " failed");
+    return r.json();
+  }
+  async function spPost(url, body){
+    const digest = await spDigest();
+    const r = await fetch(url, {
+      method:"POST",
+      headers:{
+        "Accept":"application/json;odata=nometadata",
+        "Content-Type":"application/json;odata=nometadata",
+        "X-RequestDigest": digest
+      },
+      body: JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error("POST " + url + " failed");
+    return r.json();
+  }
+  async function spDelete(url){
+    const digest = await spDigest();
+    const r = await fetch(url, {
+      method:"POST",
+      headers:{
+        "Accept":"application/json;odata=nometadata",
+        "X-RequestDigest": digest,
+        "IF-MATCH":"*",
+        "X-HTTP-Method":"DELETE"
+      }
+    });
+    if(!r.ok) throw new Error("DELETE " + url + " failed");
+  }
+  function dataURLtoBlob(dataurl){
+    const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
+          bstr = atob(arr[1]); let n=bstr.length, u8=new Uint8Array(n);
+    while(n--) u8[n]=bstr.charCodeAt(n);
+    return new Blob([u8], {type:mime});
+  }
+  async function spAddAttachment(list, itemId, filename, dataUrl){
+    if(!dataUrl) return;
+    const digest = await spDigest();
+    const blob = dataURLtoBlob(dataUrl);
+    const url = `${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(list)}')/items(${itemId})/AttachmentFiles/add(FileName='${encodeURIComponent(filename)}')`;
+    const r = await fetch(url, {
+      method:"POST",
+      headers:{ "Accept":"application/json;odata=nometadata", "X-RequestDigest": digest },
+      body: blob
+    });
+    if(!r.ok) throw new Error("Attachment upload failed");
+  }
+
+  async function spLoadSubmittedAssessments(){
+    try{
+      const aUrl = `${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.assessmentsList)}')/items?$orderby=Id desc&$top=200`;
+      const heads = await spGet(aUrl);
+      const vUrl = `${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items?$select=Id,AssessmentIdId,Responsible,Type,Description,Corrective,ImplDate&$top=5000`;
+      const viols = await spGet(vUrl);
+
+      const byAid = {};
+      (viols.value||[]).forEach(v=>{
+        const aid = v.AssessmentIdId;
+        if(!byAid[aid]) byAid[aid] = [];
+        byAid[aid].push({
+          id: String(v.Id),
+          type: v.Type,
+          description: v.Description||"",
+          responsible: v.Responsible||"",
+          corrective: v.Corrective||"",
+          implDate: v.ImplDate ? v.ImplDate.split("T")[0] : "",
+          image: "",
+          corrImage: ""
+        });
+      });
+
+      submittedAssessments = (heads.value||[]).map(h=>({
+        id: String(h.Id),
+        zoneIndex: Number(h.ZoneIndex||0),
+        date: h.Date ? String(h.Date).split("T")[0] : "",
+        assessor1: h.Assessor1||"",
+        assessor2: h.Assessor2||"",
+        createdAt: h.CreatedAt || new Date().toISOString(),
+        violations: byAid[h.Id] || []
+      }));
+
+      if (typeof renderAdminTable === "function") renderAdminTable();
+    }catch(e){
+      console.warn("SharePoint load failed:", e);
+    }
+  }
+
+  async function spCreateAssessment(assessment){
+    const body = {
+      Title: `Assessment ${new Date().toISOString()}`,
+      ZoneIndex: Number(assessment.zoneIndex||0),
+      Date: assessment.date || null,
+      Assessor1: assessment.assessor1||"",
+      Assessor2: assessment.assessor2||"",
+      CreatedAt: assessment.createdAt || new Date().toISOString()
+    };
+    const h = await spPost(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.assessmentsList)}')/items`, body);
+    const newId = h.Id;
+
+    for (const [i,v] of (assessment.violations||[]).entries()){
+      const vb = {
+        Title: `V-${i+1}`,
+        AssessmentIdId: newId,
+        Type: v.type,
+        Description: v.description||"",
+        Responsible: v.responsible||"",
+        Corrective: v.corrective||"",
+        ImplDate: v.implDate || null
+      };
+      const vi = await spPost(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items`, vb);
+      if (v.image) await spAddAttachment(SP_CFG.violationsList, vi.Id, `violation_${vi.Id}.png`, v.image);
+      if (v.corrImage) await spAddAttachment(SP_CFG.violationsList, vi.Id, `corrective_${vi.Id}.png`, v.corrImage);
+    }
+    return newId;
+  }
+
+  async function spReplaceAssessmentViolations(assessmentId, newViolations){
+    const search = await spGet(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items?$select=Id&$filter=AssessmentIdId eq ${assessmentId}`);
+    for (const row of (search.value||[])){
+      await spDelete(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items(${row.Id})`);
+    }
+    for (const [i,v] of (newViolations||[]).entries()){
+      const vb = {
+        Title: `V-${i+1}`,
+        AssessmentIdId: Number(assessmentId),
+        Type: v.type,
+        Description: v.description||"",
+        Responsible: v.responsible||"",
+        Corrective: v.corrective||"",
+        ImplDate: v.implDate || null
+      };
+      const vi = await spPost(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items`, vb);
+      if (v.corrImage) await spAddAttachment(SP_CFG.violationsList, vi.Id, `corrective_${vi.Id}.png`, v.corrImage);
+      if (v.image) await spAddAttachment(SP_CFG.violationsList, vi.Id, `violation_${vi.Id}.png`, v.image);
+    }
+  }
+
+  if (typeof submitBtn !== "undefined" && submitBtn){
+    submitBtn.addEventListener("click", async ()=>{
+      try{
+        if (currentRole === "assessor"){
+          const assessment = {
+            id: Math.random().toString(36).slice(2),
+            zoneIndex: zoneSelect.value,
+            date: document.getElementById("assessmentDate").value || "",
+            assessor1: document.getElementById("assessor1").value || "",
+            assessor2: document.getElementById("assessor2").value || "",
+            createdAt: new Date().toISOString(),
+            violations: JSON.parse(JSON.stringify(state.violations||[]))
+          };
+          await spCreateAssessment(assessment);
+          await spLoadSubmittedAssessments();
+        } else if (currentRole === "responder") {
+          if (currentAssessmentId){
+            await spReplaceAssessmentViolations(currentAssessmentId, JSON.parse(JSON.stringify(state.violations||[])));
+            await spLoadSubmittedAssessments();
+          }
+        }
+      } catch(e){
+        console.warn("SharePoint sync failed:", e);
+      }
+    });
+  }
+
+  document.addEventListener("click", async (ev)=>{
+    const btn = ev.target.closest && ev.target.closest(".deleteAssessmentBtn");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    try {
+      await spDelete(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.assessmentsList)}')/items(${id})`);
+      const v = await spGet(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items?$select=Id&$filter=AssessmentIdId eq ${id}`);
+      for (const row of (v.value||[])){
+        await spDelete(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.violationsList)}')/items(${row.Id})`);
+      }
+      await spLoadSubmittedAssessments();
+    } catch(e){
+      console.warn("SharePoint delete failed:", e);
+    }
+  });
+
+  document.addEventListener("click", async (ev)=>{
+    const btn = ev.target && ev.target.id === "clearAssessmentsBtn";
+    if (!btn) return;
+    try{
+      const heads = await spGet(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.assessmentsList)}')/items?$select=Id&$top=5000`);
+      for (const h of (heads.value||[])){
+        await spDelete(`${SP_CFG.siteRelUrl}/_api/web/lists/getbytitle('${encodeURIComponent(SP_CFG.assessmentsList)}')/items(${h.Id})`);
+      }
+      await spLoadSubmittedAssessments();
+    } catch(e){
+      console.warn("SharePoint clear-all failed:", e);
+    }
+  });
+
+  try { await spLoadSubmittedAssessments(); } catch(e){ console.warn("Initial load from SharePoint failed:", e); }
+})();
+</script>
+<!-- === End SharePoint Adapter === -->
+
+</body>
+</html>
